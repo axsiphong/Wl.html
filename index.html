@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VAULTLEAK | Redefining Media</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #1a1a1a; 
+            color: #ccc; 
+            font-family: 'Roboto Condensed', sans-serif;
+        }
+        .header-top { background-color: #000; border-bottom: 3px solid #ff4500; }
+        .nav-bar { background-color: #2d2d2d; }
+        .sidebar-box { background-color: #222; border: 1px solid #333; }
+        .video-item { background-color: #222; border-bottom: 1px solid #333; transition: background 0.2s; }
+        .video-item:hover { background-color: #2a2a2a; }
+        .leak-orange { color: #ff4500; }
+        .bg-leak { background-color: #ff4500; }
+        .hidden { display: none; }
+        
+        /* สไตล์ปุ่มแบบ Classic */
+        .btn-classic {
+            background: linear-gradient(to bottom, #444, #222);
+            border: 1px solid #555;
+            color: #eee;
+            padding: 2px 10px;
+            font-size: 12px;
+        }
+        .btn-classic:hover { background: #333; border-color: #ff4500; }
+    </style>
+</head>
+<body>
+
+    <div class="header-top p-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div onclick="showHome()" class="cursor-pointer">
+                <h1 class="text-4xl font-bold tracking-tighter text-white">VAULT<span class="leak-orange">LEAK</span></h1>
+                <p class="text-[10px] uppercase tracking-[0.4em] text-gray-500">The intelligence community</p>
+            </div>
+            <div class="flex gap-4">
+                <input type="text" id="searchInput" onkeyup="searchVideo()" placeholder="Search..." class="bg-[#111] border border-zinc-700 px-2 py-1 text-sm outline-none focus:border-orange-600">
+                <button onclick="toggleUpload()" class="bg-leak text-white px-4 py-1 font-bold text-sm uppercase">Upload</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-bar shadow-md">
+        <div class="max-w-7xl mx-auto flex gap-6 px-4 py-2 text-xs font-bold uppercase">
+            <a href="#" onclick="filterCategory('all')" class="hover:text-white transition">Recent Items</a>
+            <a href="#" onclick="filterCategory('CCTV')" class="hover:text-white transition">CCTV</a>
+            <a href="#" onclick="filterCategory('News')" class="hover:text-white transition">News</a>
+            <a href="#" onclick="filterCategory('Drone')" class="hover:text-white transition">Drone</a>
+            <span class="ml-auto text-gray-500 italic">Server Time: <span id="serverTime"></span></span>
+        </div>
+    </div>
+
+    <main id="homePage" class="max-w-7xl mx-auto grid grid-cols-12 gap-6 p-4">
+        
+        <div class="col-span-12 lg:col-span-8">
+            <div class="flex justify-between items-center border-b border-zinc-700 mb-4 pb-1">
+                <h2 class="text-lg font-bold text-white uppercase italic">Latest Transmissions</h2>
+            </div>
+            <div id="videoGrid" class="space-y-4">
+                </div>
+        </div>
+
+        <div class="col-span-12 lg:col-span-4 space-y-6">
+            <div class="sidebar-box p-4">
+                <h3 class="text-sm font-bold text-[#ff4500] mb-3 uppercase border-b border-zinc-800 pb-1">Top Items</h3>
+                <div id="topItemsList" class="space-y-3">
+                    </div>
+            </div>
+
+            <div class="sidebar-box p-4 text-[11px] leading-relaxed">
+                <h3 class="font-bold text-gray-400 uppercase mb-2">Vault Statistics</h3>
+                <p>Items today: <span class="text-white">1,204</span></p>
+                <p>Total members: <span class="text-white">88,431</span></p>
+                <p>Online: <span class="text-green-500">4,102</span></p>
+            </div>
+        </div>
+    </main>
+
+    <section id="watchPage" class="max-w-7xl mx-auto p-4 hidden">
+        <div class="bg-[#111] p-4 border border-zinc-800">
+            <div id="videoPlayerContainer" class="w-full aspect-video bg-black shadow-inner relative"></div>
+            <div class="flex justify-between items-center mt-2 bg-zinc-900 p-2">
+                <div class="flex gap-2">
+                    <button onclick="makeFullscreen()" class="btn-classic">FULLSCREEN</button>
+                    <button class="btn-classic">DOWNLOAD</button>
+                </div>
+                <button onclick="alert('Intel Flagged')" class="text-red-700 text-xs font-bold hover:underline uppercase">Flag as Inappropriate</button>
+            </div>
+            
+            <div class="mt-6 border-t border-zinc-800 pt-4">
+                <h2 id="watchTitle" class="text-2xl font-bold text-white uppercase italic"></h2>
+                <p class="text-xs text-zinc-500 mt-1">Added: <span id="watchDate" class="text-zinc-300"></span> by <span id="watchUser" class="text-orange-500 font-bold"></span></p>
+                <div class="mt-4 p-4 bg-zinc-900/50 text-sm text-gray-400 italic">
+                    <p id="watchDesc"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="uploadModal" class="hidden fixed inset-0 bg-black/90 z-[60] flex items-center justify-center p-4">
+        <div class="bg-[#222] border-2 border-[#ff4500] p-6 w-full max-w-lg">
+            <h2 class="text-white font-bold mb-4 uppercase italic">Transmission Portal</h2>
+            <div class="space-y-3">
+                <input id="upTitle" type="text" placeholder="TITLE" class="w-full bg-black border border-zinc-700 p-2 text-sm text-white outline-none">
+                <input id="upUrl" type="text" placeholder="VIDEO URL (YouTube Embed or MP4)" class="w-full bg-black border border-zinc-700 p-2 text-sm text-white outline-none">
+                <textarea id="upDesc" placeholder="INTEL DESCRIPTION..." class="w-full bg-black border border-zinc-700 p-2 text-sm text-white h-24 outline-none"></textarea>
+                <div class="flex gap-2">
+                    <button onclick="addNewVideo()" class="bg-leak text-white px-6 py-2 font-bold text-xs uppercase">Confirm</button>
+                    <button onclick="toggleUpload()" class="bg-zinc-800 text-white px-6 py-2 font-bold text-xs uppercase">Abort</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let videos = [
+            { id: 1, category: "CCTV", title: "Police Pursuit: Highway 101", user: "IntelWatcher", date: "2 hours ago", thumb: "https://images.unsplash.com/photo-1566410206132-072046894817?w=600", url: "https://www.w3schools.com/html/mov_bbb.mp4", desc: "Uncut footage of the high-speed chase through heavy traffic." },
+            { id: 2, category: "News", title: "Breaking: Volcano Eruption Footage", user: "GlobalNews", date: "5 hours ago", thumb: "https://images.unsplash.com/photo-1541414779316-956a5084c0d4?w=600", url: "https://www.youtube.com/embed/RMINSD7MmT4", desc: "Drone capture of the lava flow from the recent eruption." }
+        ];
+
+        function renderGrid(data = videos) {
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = data.map(v => `
+                <div onclick="openVideo(${v.id})" class="video-item flex gap-4 p-2 cursor-pointer group">
+                    <div class="relative w-48 h-28 bg-black shrink-0 overflow-hidden">
+                        <img src="${v.thumb}" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition">
+                        <span class="absolute bottom-1 right-1 bg-black/80 text-[9px] px-1 text-white">${v.category}</span>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-bold text-md leading-tight group-hover:text-[#ff4500] uppercase italic">${v.title}</h3>
+                        <p class="text-[10px] text-zinc-500 mt-1 uppercase font-bold">Added by: ${v.user} | ${v.date}</p>
+                        <p class="text-xs text-zinc-600 mt-2 line-clamp-2 font-light">${v.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            // Sidebar Top Items
+            document.getElementById('topItemsList').innerHTML = data.slice(0, 3).map(v => `
+                <div onclick="openVideo(${v.id})" class="flex gap-2 cursor-pointer group">
+                    <img src="${v.thumb}" class="w-16 h-10 object-cover border border-zinc-800">
+                    <h4 class="text-[10px] text-zinc-400 group-hover:text-white uppercase leading-tight">${v.title}</h4>
+                </div>
+            `).join('');
+        }
+
+        function openVideo(id) {
+            const video = videos.find(v => v.id === id);
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('watchPage').classList.remove('hidden');
+            
+            const container = document.getElementById('videoPlayerContainer');
+            const isYt = video.url.includes('youtube.com') || video.url.includes('embed');
+            container.innerHTML = isYt 
+                ? `<iframe id="mainPlayer" class="w-full h-full" src="${video.url}?autoplay=1" frameborder="0" allowfullscreen></iframe>`
+                : `<video id="mainPlayer" class="w-full h-full" controls autoplay><source src="${video.url}" type="video/mp4"></video>`;
+
+            document.getElementById('watchTitle').innerText = video.title;
+            document.getElementById('watchUser').innerText = video.user;
+            document.getElementById('watchDate').innerText = video.date;
+            document.getElementById('watchDesc').innerText = video.desc;
+            window.scrollTo(0,0);
+        }
+
+        function showHome() {
+            document.getElementById('homePage').classList.remove('hidden');
+            document.getElementById('watchPage').classList.add('hidden');
+            document.getElementById('videoPlayerContainer').innerHTML = '';
+        }
+
+        function searchVideo() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            renderGrid(videos.filter(v => v.title.toLowerCase().includes(query)));
+        }
+
+        function toggleUpload() {
+            document.getElementById('uploadModal').classList.toggle('hidden');
+        }
+
+        function addNewVideo() {
+            const title = document.getElementById('upTitle').value;
+            const url = document.getElementById('upUrl').value;
+            const desc = document.getElementById('upDesc').value;
+            if(!title || !url) return alert("Missing Data");
+
+            videos.unshift({
+                id: Date.now(),
+                category: "User",
+                title, user: "Member_66", date: "Just now",
+                thumb: "https://via.placeholder.com/600x400/000/fff?text=NEW+TRANSMISSION",
+                url, desc
+            });
+            renderGrid(); toggleUpload();
+        }
+
+        function makeFullscreen() {
+            const player = document.getElementById('mainPlayer');
+            if (player.requestFullscreen) player.requestFullscreen();
+            else if (player.webkitRequestFullscreen) player.webkitRequestFullscreen();
+        }
+
+        // Clock Update
+        setInterval(() => {
+            document.getElementById('serverTime').innerText = new Date().toLocaleTimeString();
+        }, 1000);
+
+        renderGrid();
+    </script>
+</body>
+</html>
